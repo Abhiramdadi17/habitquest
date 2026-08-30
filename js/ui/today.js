@@ -1,4 +1,5 @@
 import { store, commit } from "../app.js";
+import { renderPet, react as petReact } from "./pet.js";
 import {
   todayStr, addDays, activeHabitsOn, doneOn, weekCount,
   totalXP, levelFor, overallStreak, isPerfectDay,
@@ -49,6 +50,7 @@ export function render(el) {
     ${!isBackfill && active.length ? `
       <button class="link-btn" data-act="show-yesterday">Check off yesterday</button>` : ""}
   `;
+  renderPet(el.querySelector("#pet-slot"));
   wire(el, date);
 }
 
@@ -90,6 +92,7 @@ function wire(el, date) {
       const nowDone = store.toggleDone(card.dataset.check, date);
       const isNowPerfect = isPerfectDay(habits, store.state.log, date);
       commit();
+      if (nowDone) petReact(isNowPerfect ? "flare" : "hop");
       el.dispatchEvent(new CustomEvent("habit-toggled", {
         bubbles: true,
         detail: { habitId: card.dataset.check, nowDone, becamePerfect: !wasPerfect && isNowPerfect, date },
