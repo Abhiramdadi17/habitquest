@@ -1,5 +1,9 @@
 import { store, commit, applyTheme, rerender, warn } from "../app.js";
 import { todayStr } from "../logic.js";
+import {
+  reminderSupported, permissionState, requestPermission,
+  registerPeriodicSync, backgroundDeliveryAvailable, checkNow, DEFAULT_TIME,
+} from "../reminders.js";
 
 const EMOJI = [
   "🏋️", "🏃", "🧘", "📖", "✍️", "💻", "🎸", "🎨",
@@ -43,6 +47,7 @@ export function render(el) {
         <span>Pet name</span>
         <input data-set="petName" value="${esc(store.state.settings.petName)}" placeholder="Name your flame">
       </label>
+      ${reminderRowsHTML()}
       <div class="setting-row">
         <span>Backup</span>
         <span class="setting-actions">
@@ -56,6 +61,42 @@ export function render(el) {
     ${editingId ? formHTML() : ""}
   `;
   wire(el);
+}
+
+function reminderRowsHTML() {
+  const r = store.state.settings.reminder ?? {};
+  const perm = permissionState();
+
+  if (!reminderSupported() || perm === "unsupported") {
+    return `<div class="setting-row"><span>Daily reminder</span>
+      <span class="setting-hint">Not supported in this browser</span></div>`;
+  }
+
+  const blocked = perm === "denied";
+  const on = !!r.enabled && !blocked;
+
+  return `
+    <div class="setting-row">
+      <span>Daily reminder</span>
+      <label class="switch">
+        <input type="checkbox" data-set="reminderEnabled" ${on ? "checked" : ""} ${blocked ? "disabled" : ""}>
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+    </div>
+    ${on ? `
+      <label class="setting-row">
+        <span>Remind me at</span>
+        <input type="time" data-set="reminderTime" value="${esc(r.time || DEFAULT_TIME)}">
+      </label>
+      <div class="setting-row">
+        <span>Test it</span>
+        <button class="btn-small" data-act="test-reminder">Send now</button>
+      </div>` : ""}
+    ${blocked ? `
+      <p class="setting-note is-warn">Notifications are blocked for this site. Turn them back on in
+      your browser's site settings, then flip this switch.</p>` : ""}
+    ${on ? `<p class="setting-note" data-reminder-note>Checking delivery…</p>` : ""}
+  `;
 }
 
 function rowHTML(h) {
@@ -130,6 +171,41 @@ function wire(el) {
     store.setSetting("petName", e.target.value.trim()); commit();
   });
 
+  el.querySelector('[data-set="reminderEnabled"]')?.addEventListener("change", async (e) => {
+    const r = { ...(store.state.settings.reminder ?? {}) };
+    if (e.target.checked) {
+      const perm = await requestPermission();
+      if (perm !== "granted") {
+        warn(perm === "denied"
+          ? "Notifications are blocked — enable them in your browser's site settings."
+          : "Reminders need notification permission.");
+        rerender();
+        return;
+      }
+      r.enabled = true;
+      r.time = r.time || DEFAULT_TIME;
+      store.setSetting("reminder", r);
+      commit();
+      registerPeriodicSync().then(() => showDeliveryNote(el));
+      return;
+    }
+    r.enabled = false;
+    store.setSetting("reminder", r);
+    commit();
+  });
+
+  el.querySelector('[data-set="reminderTime"]')?.addEventListener("change", (e) => {
+    const r = { ...(store.state.settings.reminder ?? {}), time: e.target.value || DEFAULT_TIME };
+    store.setSetting("reminder", r);
+    commit();
+  });
+
+  el.querySelector('[data-act="test-reminder"]')?.addEventListener("click", () => {
+    checkNow(true); // bypasses the time check so you can see what it looks like
+  });
+
+  showDeliveryNote(el);
+
   el.querySelector('[data-act="export"]')?.addEventListener("click", () => {
     const blob = new Blob([store.exportJSON()], { type: "application/json" });
     const a = document.createElement("a");
@@ -192,6 +268,16 @@ function wire(el) {
     editingId = null;
     commit();
   });
+}
+
+// Says plainly whether reminders can arrive while the app is closed.
+async function showDeliveryNote(el) {
+  const note = el.querySelector("[data-reminder-note]");
+  if (!note) return;
+  const background = await backgroundDeliveryAvailable();
+  note.textContent = background
+    ? "Fires in the background too, but your phone decides the exact moment — it can arrive late. Nothing leaves your device."
+    : "Arrives while HabitQuest is open, and catches up next time you open it. For background reminders, install it to your home screen. Nothing leaves your device.";
 }
 
 function pick(form, sel, btn) {

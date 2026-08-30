@@ -3,6 +3,7 @@ import { overallStreak, todayStr } from "./logic.js";
 import { render as renderToday } from "./ui/today.js";
 import { render as renderStats } from "./ui/stats.js";
 import { render as renderHabits } from "./ui/habits.js";
+import { syncSnapshot, scheduleInPage, registerPeriodicSync } from "./reminders.js";
 
 export const store = createStore(localStorage);
 
@@ -40,6 +41,8 @@ export function warn(msg) {
 export function commit() {
   if (!store.save()) warn("Couldn't save — storage is full or blocked. Export a backup!");
   rerender();
+  syncSnapshot(store.state); // keep the worker's view of "what's left" current
+  scheduleInPage(store.state);
 }
 
 export function applyTheme() {
@@ -61,7 +64,14 @@ function boot() {
   showScreen("today");
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker
+      .register("sw.js", { type: "module" })
+      .then(async () => {
+        await syncSnapshot(store.state);
+        scheduleInPage(store.state); // also catches up a reminder we owed
+        if (store.state.settings.reminder?.enabled) registerPeriodicSync();
+      })
+      .catch(() => {});
   }
 }
 

@@ -12,7 +12,11 @@ function defaultState() {
     version: SCHEMA_VERSION,
     habits: [],
     log: [],
-    settings: { theme: "auto", petName: "" },
+    settings: {
+      theme: "auto",
+      petName: "",
+      reminder: { enabled: false, time: "20:00" },
+    },
   };
 }
 
