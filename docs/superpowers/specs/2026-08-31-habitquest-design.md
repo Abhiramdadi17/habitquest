@@ -6,7 +6,7 @@
 
 ## Summary
 
-A zero-build vanilla PWA (HTML/CSS/JS, no framework, no npm) installed via "Add to Home Screen". Multiple habits with daily or N-times-per-week cadence. All data on-device (localStorage) with JSON export/import backup. The fun layer: XP and levels, per-habit and overall streaks, a flame companion that grows with the overall streak, streak freezes, and polished check-off animations.
+A zero-build vanilla PWA (HTML/CSS/JS, no framework, no npm) installed via "Add to Home Screen". Multiple habits with daily or N-times-per-week cadence. All data on-device (localStorage) with JSON export/import backup. The fun layer: XP and levels, per-habit and overall streaks, a flame-spirit pet that grows and emotes with your consistency, streak freezes, and polished check-off animations.
 
 ## Delivery & hosting
 
@@ -17,7 +17,7 @@ A zero-build vanilla PWA (HTML/CSS/JS, no framework, no npm) installed via "Add 
 ## Screens (bottom-tab navigation, mobile-first)
 
 ### 1. Today (home)
-- Header: level number + title, XP progress bar, overall streak flame with day count.
+- Header: the flame-spirit pet (see Game mechanics) front and center with the overall streak day count, plus level number + title and XP progress bar.
 - Habit cards for everything due today: emoji icon, name, big tap target to check off.
 - Weekly-target habits show "2/3 this week" progress on the card.
 - Check-off: spring animation + "+10 XP" float-up. All habits done → confetti + "+25 perfect day" bonus. Level-up → full-screen moment.
@@ -30,14 +30,19 @@ A zero-build vanilla PWA (HTML/CSS/JS, no framework, no npm) installed via "Add 
 ### 3. Habits (manage + settings)
 - Add / edit / archive habits: name, emoji, color, cadence (daily, or target N times per week, N=1–7).
 - Archiving hides a habit but keeps its history; no hard deletion of log data.
-- Settings: JSON export (download) / import (restore), theme toggle.
+- Settings: JSON export (download) / import (restore), theme toggle, rename pet.
 
 ## Game mechanics
 
 - **XP:** +10 per habit check-off; +25 bonus when every habit due that day is done ("perfect day").
 - **Levels:** smooth increasing curve — XP to reach level *n* is `100 * n * (n + 1) / 2` cumulative (i.e., each level needs `100 * n` more). Titles ascend: Spark, Ember, Flame, Blaze, Inferno, Unstoppable (then "Unstoppable II", III…).
 - **Per-habit streak:** consecutive scheduled periods completed. Daily habit → consecutive days. Weekly habit → consecutive ISO weeks hitting the target (current week counts as alive while it can still be met).
-- **Overall streak:** consecutive perfect days; the headline number. Rendered as a flame that grows/intensifies with streak length (stage thresholds e.g. 1, 3, 7, 14, 30, 60, 100 days).
+- **Overall streak:** consecutive perfect days; the headline number.
+- **Flame-spirit pet:** the overall streak is embodied as a cute animated flame creature (SVG, eyes + expressions) that lives on the Today screen. Abhiram names it on first launch (rename in settings).
+  - **Evolution stages** tied to overall streak length: 1, 3, 7, 14, 30, 60, 100 days — it grows bigger and gains details (crown of sparks, aura, etc.) at each stage.
+  - **Moods** tied to today's progress: sleepy in the morning before any check-off, perks up per check-off (happy bounce), ecstatic on a perfect day, sulky/dim if yesterday was missed. It never dies and never guilt-trips beyond a sulk — losing a streak drops it a stage or two, not to zero.
+  - **Reactions:** tapping the pet makes it react (idle animations, occasional blink/flicker); check-offs make it hop; level-ups make it flare.
+  - Stage and mood are derived from the log like everything else — no separate pet state beyond its name (stored in settings).
 - **Streak freezes:** each 7 consecutive perfect days earns 1 freeze, max 2 banked. A missed day auto-consumes a freeze to preserve the overall streak, with a visible notice. Freeze consumption is recorded as a log event.
 - **Backfill rule:** yesterday can be checked off; anything older is locked.
 - Removing/archiving a habit mid-day recomputes what "perfect day" means from that point forward only (history is judged against the habits that were active then, derived from habit `createdAt`/`archivedAt` dates).
@@ -50,6 +55,7 @@ habitquest/
   css/style.css         design tokens (CSS custom properties), light/dark, animations
   js/store.js           load/save/migrate/export/import (localStorage, versioned)
   js/logic.js           pure functions: streaks, weekly windows, XP, levels, freezes
+  js/ui/pet.js          flame-spirit SVG, stages, moods, reactions
   js/ui/today.js        Today screen renderer
   js/ui/stats.js        Stats screen renderer (heatmaps)
   js/ui/habits.js       Habits/settings screen renderer
@@ -79,7 +85,7 @@ Log is the source of truth; everything gamified is derived.
     { "type": "done",   "date": "2026-08-31", "habitId": "h_x1" },
     { "type": "freeze", "date": "2026-09-04" }
   ],
-  "settings": { "theme": "auto" }
+  "settings": { "theme": "auto", "petName": "Cinder" }
 }
 ```
 
