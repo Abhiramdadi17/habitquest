@@ -1,5 +1,6 @@
 import { store, commit } from "../app.js";
 import { renderPet, react as petReact } from "./pet.js";
+import { xpFloat, confetti, levelUp } from "./fx.js";
 import {
   todayStr, addDays, activeHabitsOn, doneOn, weekCount,
   totalXP, levelFor, overallStreak, isPerfectDay,
@@ -88,11 +89,23 @@ function wire(el, date) {
   for (const card of el.querySelectorAll("[data-check]")) {
     card.addEventListener("click", () => {
       const { habits, log } = store.state;
+      const today = todayStr();
       const wasPerfect = isPerfectDay(habits, log, date);
+      const lvlBefore = levelFor(totalXP(habits, log, today)).level;
+      const rect = card.getBoundingClientRect();
       const nowDone = store.toggleDone(card.dataset.check, date);
       const isNowPerfect = isPerfectDay(habits, store.state.log, date);
+      const lvlAfter = levelFor(totalXP(habits, store.state.log, today));
       commit();
-      if (nowDone) petReact(isNowPerfect ? "flare" : "hop");
+      if (nowDone) {
+        petReact(isNowPerfect ? "flare" : "hop");
+        xpFloat(rect, "+10");
+        if (!wasPerfect && isNowPerfect) {
+          xpFloat(rect, "+25 perfect!");
+          confetti();
+        }
+        if (lvlAfter.level > lvlBefore) levelUp(lvlAfter.level, lvlAfter.title);
+      }
       el.dispatchEvent(new CustomEvent("habit-toggled", {
         bubbles: true,
         detail: { habitId: card.dataset.check, nowDone, becamePerfect: !wasPerfect && isNowPerfect, date },
