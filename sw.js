@@ -1,4 +1,4 @@
-const CACHE = "habitquest-v1";
+const CACHE = "habitquest-v2";
 const SHELL = [
   ".",
   "index.html",

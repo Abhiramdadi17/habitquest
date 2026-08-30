@@ -185,10 +185,12 @@ h2.screen-title {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
   margin-top: 10px;
 }
-.level-title { font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--gold); }
-.xp-nums { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+.level-title { font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--gold); white-space: nowrap; }
+.xp-nums { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); white-space: nowrap; }
 .xp-bar {
   height: 8px;
   margin-top: 5px;
