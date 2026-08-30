@@ -224,7 +224,41 @@ h2.screen-title {
 }
 .pet.mood-sulky { filter: saturate(0.45) brightness(0.75) hue-rotate(-18deg); }
 .pet.mood-sleepy { filter: saturate(0.8) brightness(0.92); }
-.pet.mood-ecstatic .pet-body-wrap { animation-duration: 1.6s; }
+.pet.mood-determined .pet-body-wrap { animation-duration: 2s; }
+.pet.mood-blazing .pet-body-wrap { animation-duration: 1.6s; }
+
+/* Frozen: the flame survived on ice, so it reads cold and shivers. */
+#pet-slot[data-mood="frozen"] {
+  --ember: #7fb8d8;
+  --ember-hot: #4d7fa8;
+  --gold: #d6f0ff;
+  --ember-glow: rgba(120, 190, 240, 0.2);
+}
+.pet.mood-frozen { animation: pet-shiver 2.4s ease-in-out infinite; }
+@keyframes pet-shiver {
+  0%, 88%, 100% { transform: translateX(0); }
+  91% { transform: translateX(-1.5px); }
+  94% { transform: translateX(1.5px); }
+  97% { transform: translateX(-1px); }
+}
+.pet-frost { animation: spark-drift 3s ease-in-out infinite; }
+
+/* Azure: the rare everything-done form — hotter, so it burns blue. */
+#pet-slot[data-mood="azure"] {
+  --ember: #58b4ff;
+  --ember-hot: #2a6df0;
+  --gold: #dff0ff;
+  --ember-glow: rgba(70, 150, 255, 0.3);
+}
+.pet.mood-azure {
+  filter: drop-shadow(0 0 14px rgba(88, 180, 255, 0.55));
+  animation: azure-pulse 2.4s ease-in-out infinite;
+}
+.pet.mood-azure .pet-body-wrap { animation-duration: 1.3s; }
+@keyframes azure-pulse {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(88, 180, 255, 0.45)); }
+  50% { filter: drop-shadow(0 0 24px rgba(120, 200, 255, 0.75)); }
+}
 .pet-spark { animation: spark-drift 2.2s ease-in-out infinite; }
 .pet-spark.s2 { animation-delay: 0.7s; }
 .pet-spark.s3 { animation-delay: 1.3s; }
@@ -254,6 +288,45 @@ h2.screen-title {
   25% { transform: rotate(-7deg); }
   60% { transform: rotate(6deg); }
 }
+.pet.do-cozy { animation: pet-cozy 1.1s cubic-bezier(.455, .03, .515, .955); }
+@keyframes pet-cozy {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.07) rotate(-3deg); }
+  65% { transform: scale(1.04) rotate(3deg); }
+}
+
+/* ---- speech bubble ---- */
+.pet-say {
+  position: relative;
+  margin: 2px 0 14px 8px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: 6px 16px 16px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  max-width: 100%;
+}
+.pet-say::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 18px;
+  width: 12px;
+  height: 12px;
+  background: var(--card);
+  border-left: 1px solid var(--card-edge);
+  border-top: 1px solid var(--card-edge);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.pet-say.is-in { animation: say-in 0.34s cubic-bezier(.23, 1, .32, 1); }
+@keyframes say-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.94); }
+}
 .pet-name { text-align: center; margin-top: -6px; }
 .pet-name-btn {
   font-family: var(--font-display);
@@ -268,8 +341,10 @@ h2.screen-title {
 .pet-name-form input { width: 110px; padding: 6px 10px; font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pet-body-wrap, .pet-spark, .pet-aura,
-  .pet.do-hop, .pet.do-flare, .pet.do-wiggle { animation: none !important; }
+  .pet-body-wrap, .pet-spark, .pet-aura, .pet-frost,
+  .pet.mood-azure, .pet.mood-frozen,
+  .pet.do-hop, .pet.do-flare, .pet.do-wiggle, .pet.do-cozy,
+  .pet-say.is-in { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }
 
@@ -595,6 +670,44 @@ h2.screen-title {
     opacity: 0.7;
   }
 }
+.fx-flame {
+  position: absolute;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  transform-origin: center;
+  animation: fx-erupt cubic-bezier(.165, .84, .44, 1) forwards;
+}
+@keyframes fx-erupt {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  25% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35) rotate(140deg);
+  }
+}
+.fx-ring {
+  position: absolute;
+  width: 40px; height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 3px solid var(--ember);
+  animation: fx-shock 0.72s cubic-bezier(.19, 1, .22, 1) forwards;
+}
+.fx-ring-azure { border-color: #8fd0ff; }
+@keyframes fx-shock {
+  0% { opacity: 0.9; transform: scale(0.3); border-width: 5px; }
+  100% { opacity: 0; transform: scale(5.2); border-width: 1px; }
+}
+.fx-heart {
+  position: absolute;
+  font-size: 14px;
+  animation: fx-heart-rise 1.1s cubic-bezier(.165, .84, .44, 1) forwards;
+}
+@keyframes fx-heart-rise {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--drift)), -52px) scale(1.1); }
+}
+
 .fx-levelup {
   position: fixed;
   inset: 0;

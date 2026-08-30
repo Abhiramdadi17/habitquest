@@ -1,4 +1,4 @@
-const CACHE = "habitquest-v2";
+const CACHE = "habitquest-v3";
 const SHELL = [
   ".",
   "index.html",
@@ -11,6 +11,7 @@ const SHELL = [
   "js/ui/habits.js",
   "js/ui/pet.js",
   "js/ui/fx.js",
+  "js/ui/dialogue.js",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/icon-192.png",

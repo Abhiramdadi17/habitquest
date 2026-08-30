@@ -189,24 +189,50 @@ export function stageFor(streak) {
   return STAGE_THRESHOLDS.filter((t) => streak >= t).length;
 }
 
-export function petState(habits, log, today) {
+// After this hour an untouched day reads as urgency, not drowsiness.
+export const EVENING_HOUR = 18;
+
+// A habit counts as satisfied when its own cadence is met: dailies today,
+// weeklies once the week's target is reached.
+function satisfiedToday(log, habit, today) {
+  return habit.cadence.type === "daily"
+    ? doneOn(log, habit.id, today)
+    : weekCount(log, habit.id, today) >= habit.cadence.target;
+}
+
+export function petState(habits, log, today, now = new Date()) {
   const os = overallStreak(habits, log, today);
   const stage = stageFor(os.current);
   const active = activeHabitsOn(habits, today);
   const doneToday = log.some((e) => e.type === "done" && e.date === today);
+
+  const perfect = active.length > 0 && isPerfectDay(habits, log, today);
+  const allIn = active.length > 0 && active.every((h) => satisfiedToday(log, h, today));
+  const remaining = active.filter((h) => !satisfiedToday(log, h, today)).length;
+
+  const yd = addDays(today, -1);
+  const ydActive = activeHabitsOn(habits, yd);
+  const ydMissed = ydActive.length > 0 && !isPerfectDay(habits, log, yd);
+  const savedByFreeze = ydMissed && os.freezeDates.includes(yd);
+
   let mood;
-  if (active.length > 0 && isPerfectDay(habits, log, today)) {
-    mood = "ecstatic";
-  } else if (doneToday) {
-    mood = "happy";
-  } else {
-    const yd = addDays(today, -1);
-    const ydActive = activeHabitsOn(habits, yd);
-    const missedYd =
-      ydActive.length > 0 &&
-      !isPerfectDay(habits, log, yd) &&
-      !os.freezeDates.includes(yd);
-    mood = missedYd ? "sulky" : "sleepy";
-  }
-  return { stage, mood, streak: os.current, freezesBanked: os.freezesBanked, freezeDates: os.freezeDates };
+  if (perfect && allIn) mood = "azure";
+  else if (perfect) mood = "blazing";
+  else if (doneToday) mood = "happy";
+  else if (savedByFreeze) mood = "frozen";
+  else if (ydMissed) mood = "sulky";
+  else if (now.getHours() >= EVENING_HOUR) mood = "determined";
+  else mood = "sleepy";
+
+  return {
+    stage,
+    mood,
+    allIn,
+    remaining,
+    total: active.length,
+    streak: os.current,
+    best: os.best,
+    freezesBanked: os.freezesBanked,
+    freezeDates: os.freezeDates,
+  };
 }

@@ -1,6 +1,7 @@
 import { store, commit } from "../app.js";
-import { renderPet, react as petReact } from "./pet.js";
-import { xpFloat, confetti, levelUp } from "./fx.js";
+import { renderPet, react as petReact, say, currentPetState } from "./pet.js";
+import { xpFloat, confetti, levelUp, flameBurst } from "./fx.js";
+import { eventLine } from "./dialogue.js";
 import {
   todayStr, addDays, activeHabitsOn, doneOn, weekCount,
   totalXP, levelFor, overallStreak, isPerfectDay,
@@ -35,6 +36,8 @@ export function render(el) {
         <div class="xp-bar"><div class="xp-fill" style="width:${Math.round((lvl.into / lvl.need) * 100)}%"></div></div>
       </div>
     </header>
+
+    <div class="pet-say" id="pet-say" hidden></div>
 
     ${isBackfill ? `
       <div class="backfill-note">
@@ -91,20 +94,22 @@ function wire(el, date) {
       const { habits, log } = store.state;
       const today = todayStr();
       const wasPerfect = isPerfectDay(habits, log, date);
+      const before = currentPetState();
       const lvlBefore = levelFor(totalXP(habits, log, today)).level;
       const rect = card.getBoundingClientRect();
       const nowDone = store.toggleDone(card.dataset.check, date);
       const isNowPerfect = isPerfectDay(habits, store.state.log, date);
       const lvlAfter = levelFor(totalXP(habits, store.state.log, today));
       commit();
+
+      const after = currentPetState();
       if (nowDone) {
-        petReact(isNowPerfect ? "flare" : "hop");
         xpFloat(rect, "+10");
-        if (!wasPerfect && isNowPerfect) {
-          xpFloat(rect, "+25 perfect!");
-          confetti();
-        }
+        celebrate({ before, after, wasPerfect, isNowPerfect, rect });
         if (lvlAfter.level > lvlBefore) levelUp(lvlAfter.level, lvlAfter.title);
+      } else {
+        petReact("wiggle");
+        say(eventLine("undone"));
       }
       el.dispatchEvent(new CustomEvent("habit-toggled", {
         bubbles: true,
@@ -112,6 +117,37 @@ function wire(el, date) {
       }));
     });
   }
+}
+
+// Picks the biggest thing that just happened and stages the reaction for it:
+// clearing every habit outranks a perfect day, which outranks a single check.
+function celebrate({ before, after, wasPerfect, isNowPerfect, rect }) {
+  const pet = document.querySelector("[data-pet]");
+  const becamePerfect = !wasPerfect && isNowPerfect;
+  const becameAllIn = !before.allIn && after.allIn;
+
+  if (becameAllIn) {
+    petReact("flare");
+    flameBurst(pet, "azure");
+    confetti();
+    if (becamePerfect) xpFloat(rect, "+25 perfect!");
+    say(eventLine("allIn"));
+    return;
+  }
+  if (becamePerfect) {
+    petReact("flare");
+    flameBurst(pet, "ember");
+    confetti();
+    xpFloat(rect, "+25 perfect!");
+    say(eventLine(after.best > before.best ? "newBest" : "perfect"));
+    return;
+  }
+
+  petReact("hop");
+  if (after.stage > before.stage) say(eventLine("milestone"));
+  else if (after.remaining === 1) say(eventLine("lastOne"));
+  else if (before.remaining === before.total) say(eventLine("firstOfDay"));
+  else say(eventLine("cheer"));
 }
 
 function esc(s) {

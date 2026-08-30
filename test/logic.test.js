@@ -167,20 +167,56 @@ test("stage thresholds", () => {
   const want = [[0, 0], [1, 1], [2, 1], [3, 2], [7, 3], [14, 4], [30, 5], [60, 6], [100, 7], [150, 7]];
   for (const [streak, stage] of want) assert.equal(stageFor(streak), stage, `streak ${streak}`);
 });
-test("pet moods", () => {
+const MORNING = new Date(2026, 7, 31, 9);
+const EVENING = new Date(2026, 7, 31, 20);
+
+test("pet moods: sleepy, happy, sulky", () => {
+  const h = daily("a", "2026-08-01");
+  const h2 = daily("b", "2026-08-01");
+  const perfectYd = [done("2026-08-30", "a")];
+  assert.equal(petState([h], perfectYd, "2026-08-31", MORNING).mood, "sleepy");
+  assert.equal(petState([h], [], "2026-08-31", MORNING).mood, "sulky");
+  assert.equal(
+    petState([h, h2], [done("2026-08-30", "a"), done("2026-08-30", "b"), done("2026-08-31", "a")], "2026-08-31", MORNING).mood,
+    "happy"
+  );
+});
+test("blazing when dailies done but a weekly target is still open", () => {
+  const h = daily("a", "2026-08-01");
+  const w = weekly("w", 3, "2026-08-01");
+  const ps = petState([h, w], [done("2026-08-31", "a")], "2026-08-31", MORNING);
+  assert.equal(ps.mood, "blazing");
+  assert.equal(ps.allIn, false);
+  assert.equal(ps.remaining, 1);
+});
+test("azure when every habit including weekly targets is satisfied", () => {
+  const h = daily("a", "2026-08-01");
+  const w = weekly("w", 2, "2026-08-01");
+  // 08-31 is a Monday, so both "w" entries land in the current ISO week
+  const log = [done("2026-09-01", "a"), done("2026-08-31", "w"), done("2026-09-01", "w")];
+  const ps = petState([h, w], log, "2026-09-01", new Date(2026, 8, 1, 9));
+  assert.equal(ps.mood, "azure");
+  assert.equal(ps.allIn, true);
+  assert.equal(ps.remaining, 0);
+});
+test("determined in the evening when nothing is done yet", () => {
   const h = daily("a", "2026-08-01");
   const perfectYd = [done("2026-08-30", "a")];
-  assert.equal(petState([h], perfectYd, "2026-08-31").mood, "sleepy");
-  assert.equal(petState([h], [], "2026-08-31").mood, "sulky"); // missed yesterday, nothing today
-  assert.equal(petState([h], [done("2026-08-31", "a")], "2026-08-31").mood, "ecstatic");
-  const h2 = daily("b", "2026-08-01");
-  assert.equal(petState([h, h2], [done("2026-08-30", "a"), done("2026-08-30", "b"), done("2026-08-31", "a")], "2026-08-31").mood, "happy");
+  assert.equal(petState([h], perfectYd, "2026-08-31", EVENING).mood, "determined");
 });
-test("freeze-covered yesterday is not sulky", () => {
+test("frozen when a banked freeze covered yesterday", () => {
   const h = daily("a", "2026-08-01");
   const log = [];
   for (let i = 1; i <= 7; i++) log.push(done(`2026-08-0${i}`, "a")); // earn freeze, miss 08
-  assert.equal(petState([h], log, "2026-08-09").mood, "sleepy");
+  assert.equal(petState([h], log, "2026-08-09", new Date(2026, 7, 9, 9)).mood, "frozen");
+});
+test("petState reports remaining and best", () => {
+  const h = daily("a", "2026-08-01");
+  const h2 = daily("b", "2026-08-01");
+  const ps = petState([h, h2], [done("2026-08-31", "a")], "2026-08-31", MORNING);
+  assert.equal(ps.remaining, 1);
+  assert.equal(ps.total, 2);
+  assert.equal(ps.best, ps.streak);
 });
 
 console.log(`OK ${n} tests`);

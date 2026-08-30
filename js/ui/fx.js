@@ -43,6 +43,66 @@ export function confetti() {
   }
 }
 
+const BURST = {
+  ember: ["#ffd27a", "#ff9d47", "#ff5c39", "#ffb066"],
+  azure: ["#dff0ff", "#8fd0ff", "#58b4ff", "#2a6df0"],
+};
+
+// Radial eruption from the pet: a shockwave ring plus flame tongues.
+export function flameBurst(fromEl, variant = "ember") {
+  if (reduced() || !fromEl) return;
+  const r = fromEl.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const colors = BURST[variant] ?? BURST.ember;
+  const host = layer();
+
+  const ring = document.createElement("i");
+  ring.className = `fx-ring fx-ring-${variant}`;
+  ring.style.left = `${cx}px`;
+  ring.style.top = `${cy}px`;
+  host.appendChild(ring);
+  ring.addEventListener("animationend", () => ring.remove());
+
+  const count = 34;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("i");
+    p.className = "fx-flame";
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+    const dist = 66 + Math.random() * 92;
+    const size = 6 + Math.random() * 9;
+    p.style.left = `${cx}px`;
+    p.style.top = `${cy}px`;
+    p.style.width = `${size}px`;
+    p.style.height = `${size * 1.6}px`;
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+    p.style.setProperty("--dy", `${Math.sin(angle) * dist - 24}px`);
+    p.style.animationDelay = `${Math.random() * 0.1}s`;
+    p.style.animationDuration = `${0.75 + Math.random() * 0.5}s`;
+    host.appendChild(p);
+    p.addEventListener("animationend", () => p.remove());
+  }
+}
+
+// Small affection cue when the pet is held.
+export function emberHearts(fromEl) {
+  if (reduced() || !fromEl) return;
+  const r = fromEl.getBoundingClientRect();
+  const host = layer();
+  for (let i = 0; i < 5; i++) {
+    const h = document.createElement("span");
+    h.className = "fx-heart";
+    h.textContent = "🔥";
+    h.style.left = `${r.left + r.width * (0.25 + Math.random() * 0.5)}px`;
+    h.style.top = `${r.top + r.height * 0.35}px`;
+    h.style.animationDelay = `${i * 0.09}s`;
+    h.style.setProperty("--drift", `${(Math.random() - 0.5) * 46}px`);
+    host.appendChild(h);
+    h.addEventListener("animationend", () => h.remove());
+  }
+}
+
 // Full-screen moment. Dismisses on tap.
 export function levelUp(level, title) {
   if (reduced()) return;
