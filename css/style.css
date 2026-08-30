@@ -150,6 +150,122 @@ h2.screen-title {
   z-index: 40;
 }
 
+/* ---- hearth (Today header) ---- */
+.hearth {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 4px 16px;
+}
+#pet-slot {
+  flex: none;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, var(--ember-glow), transparent 70%);
+}
+.hearth-stats { flex: 1; min-width: 0; }
+.streak-big { display: flex; align-items: baseline; gap: 8px; }
+.streak-num {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ember);
+}
+.streak-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.freeze-pips { font-size: 14px; }
+.level-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+}
+.level-title { font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--gold); }
+.xp-nums { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+.xp-bar {
+  height: 8px;
+  margin-top: 5px;
+  border-radius: var(--r-pill);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+.xp-fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* ---- backfill mode ---- */
+.backfill-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+/* ---- quest cards ---- */
+.quest-list { display: flex; flex-direction: column; gap: 10px; }
+.quest-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-card);
+  padding: 14px 14px;
+  min-height: 68px;
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.quest-card:active { transform: scale(0.98); }
+.quest-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.quest-main strong { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.week-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.week-chip.is-met { color: var(--good); }
+.check-ring {
+  flex: none;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--card-edge);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  transition: all 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.check-ring svg { width: 18px; height: 18px; }
+.quest-card.is-done {
+  border-color: color-mix(in srgb, var(--chip) 45%, transparent);
+  background: color-mix(in srgb, var(--chip) 10%, var(--card));
+}
+.quest-card.is-done .check-ring {
+  border-color: var(--chip);
+  background: var(--chip);
+  color: #1a1418;
+  animation: check-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.quest-card.is-done .quest-main strong { opacity: 0.65; text-decoration: line-through; text-decoration-thickness: 2px; }
+@keyframes check-pop { 50% { transform: scale(1.25); } }
+
 /* ---- shared controls ---- */
 .btn-primary {
   display: block;
