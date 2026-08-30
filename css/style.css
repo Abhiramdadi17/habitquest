@@ -334,6 +334,90 @@ h2.screen-title {
 .quest-card.is-done .quest-main strong { opacity: 0.65; text-decoration: line-through; text-decoration-thickness: 2px; }
 @keyframes check-pop { 50% { transform: scale(1.25); } }
 
+/* ---- stats ---- */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.stat-tile {
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-card);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.stat-tile-num {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ember);
+  line-height: 1.1;
+}
+.stat-tile-label { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+.stats-h {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  margin: 20px 0 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.stats-h-sub { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--ink-faint); margin-left: auto; }
+.heatmap-scroll { overflow-x: auto; padding-bottom: 4px; }
+.heatmap { display: flex; gap: 3px; width: max-content; }
+.hm-col { display: flex; flex-direction: column; gap: 3px; }
+.hm-dow span {
+  width: 12px; height: 14px;
+  font-size: 9px;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  display: grid; place-items: center;
+}
+.hm-cell {
+  width: 14px; height: 14px;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--card-edge);
+  cursor: pointer;
+}
+.hm-cell.is-future { opacity: 0.25; cursor: default; }
+.hm-cell.lvl-1 { background: color-mix(in srgb, var(--hm) 30%, var(--bg-sunken)); border-color: transparent; }
+.hm-cell.lvl-2 { background: color-mix(in srgb, var(--hm) 55%, var(--bg-sunken)); border-color: transparent; }
+.hm-cell.lvl-3 { background: color-mix(in srgb, var(--hm) 78%, var(--bg-sunken)); border-color: transparent; }
+.hm-cell.lvl-4 { background: var(--hm); border-color: transparent; }
+.cell-readout {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+.trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 2px 0;
+}
+.trend-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.trend-num { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+.trend-bar {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--gold), var(--ember));
+  min-height: 4px;
+}
+.trend-label { font-family: var(--font-mono); font-size: 9px; color: var(--ink-faint); }
+
 /* ---- shared controls ---- */
 .btn-primary {
   display: block;
